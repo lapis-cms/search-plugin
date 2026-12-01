@@ -1,0 +1,7 @@
+# A keresés plugin szövegei, magyarul. Egy site a saját app/localization.hu.yml-jében írja felül őket.
+search:
+  title: "Keresés"
+  label: "Keresés az oldalon"
+  placeholder: "Keresés…"
+  button: "Keresés"
+  no_results: "Nincs találat erre: „{$query}”."

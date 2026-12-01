@@ -1,0 +1,7 @@
+# The search plugin's texts, English. A site overrides them in its own app/localization.en.yml.
+search:
+  title: "Search"
+  label: "Search the site"
+  placeholder: "Search…"
+  button: "Search"
+  no_results: "Nothing found for “{$query}”."
