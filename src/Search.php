@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lapis\Search;
 
+use InvalidArgumentException;
 use Lapis\Content\PageRepository;
 use Lapis\Database\Db;
 use Lapis\Seo\Sitemap;
@@ -36,11 +37,14 @@ final readonly class Search
     ) {}
 
     /**
-     * The pages with every word of the query, the best first.
+     * The pages with every word of the query, the best first. Searches the active
+     * language by default; pass a locale code or 'all' to override.
      *
      * @return list<Result> snippet is HTML: escaped, the matches in <mark>
+     *
+     * @throws InvalidArgumentException never: iterates configured locales
      */
-    public function search(string $query, int $limit = 20): array
+    public function search(string $query, int $limit = 20, ?string $locale = null): array
     {
         $words = Words::of($query);
 
@@ -53,8 +57,10 @@ final readonly class Search
         /** @var list<array{score: int, result: Result}> $hits */
         $hits = [];
 
-        foreach ($this->pages->query(limit: 50_000) as $page) {
-            if (null === $page->id || ! array_key_exists($page->path, $public)) {
+        foreach ($this->pages->query(limit: 50_000, locale: $locale) as $page) {
+            $publicPath = trim($page->url(), characters: '/');
+
+            if (null === $page->id || ! array_key_exists($publicPath, $public)) {
                 continue;
             }
 
