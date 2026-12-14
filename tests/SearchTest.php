@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use Lapis\Content\BlockRepository;
+use Lapis\Content\PageRepository;
+use Lapis\LapisConfig;
+
 it('is discovered by Lapis', function () {
     $this->assertPluginLoaded('search');
 });
@@ -53,4 +57,42 @@ it('shows the results on /search', function () {
 
     $this->assertSeeText($this->visit('/search', ['q' => 'nothing-like-it'])->assertOk(), 'Nothing found for “nothing-like-it”.');
     $this->visit('/search', ['q' => ['not', 'a', 'string']])->assertOk();
+});
+
+it('filters search results by the active locale on multilingual sites', function () {
+    $config = $this->container->get(LapisConfig::class);
+    $config->locale = 'hu';
+    $config->locales = ['hu' => 'Magyar', 'en' => 'English'];
+
+    $pages = $this->container->get(PageRepository::class);
+    $hu = $pages->create('kenyer', 'Kovászos kenyér', status: 'published', locale: 'hu');
+    $en = $pages->create('bread', 'Sourdough bread', status: 'published', locale: 'en');
+    $blocks = $this->container->get(BlockRepository::class);
+    $blocks->saveDraft($hu->scope(), 'lead', 'text', 'Friss kézműves pékáru minden reggel.');
+    $blocks->saveDraft($en->scope(), 'lead', 'text', 'Fresh artisan bakery every morning.');
+    $blocks->publish();
+
+    // Default locale (/search) finds only Hungarian pages.
+    $huResponse = $this->visit('/search', ['q' => 'kenyér'])->assertOk();
+    expect($huResponse->body)
+        ->toContain('href="/kenyer"')
+        ->not->toContain('href="/en/bread"');
+
+    // English locale (/en/search) finds only English pages with /en/ URLs.
+    $enResponse = $this->visit('/en/search', ['q' => 'bread'])->assertOk();
+    expect($enResponse->body)
+        ->toContain('href="/en/bread"')
+        ->not->toContain('href="/kenyer"');
+
+    // Searching across all locales finds both.
+    $huPages = $this->search('kenyér', locale: 'hu');
+    $enPages = $this->search('bread', locale: 'en');
+    expect(array_column($huPages, 'url'))
+        ->toBe(['/kenyer'])
+        ->and(array_column($enPages, 'url'))
+        ->toBe(['/en/bread'])
+        ->and($this->search('bread', locale: 'hu'))
+        ->toBeEmpty()
+        ->and(array_column($this->search('bread', locale: 'all'), 'url'))
+        ->toBe(['/en/bread']);
 });
