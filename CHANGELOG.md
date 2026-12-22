@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 – 2026-12-22
 
 - Added MCP support for Lapis 1.3+: read-only `search_pages` tool (`query`, optional `limit` 1–50, optional `locale`).
 
