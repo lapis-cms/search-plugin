@@ -28,3 +28,9 @@ Each result is `['url' => …, 'title' => …, 'snippet' => …]`, where the sni
 Accents count: `kave` does not find `kávé`. The texts are under `search.*` (English and Hungarian included); a site changes them in its own `app/localization.<locale>.yml`.
 
 The search reads the pages on every query, which is fast for a few hundred pages. A site with thousands needs an index, which this version does not build.
+
+## MCP
+
+With Lapis 1.3+, the plugin registers a read-only MCP tool automatically over both stdio (`./lapis mcp`) and remote HTTP (`/_lapis/mcp`):
+
+- **Tool `search_pages`:** searches published, indexable pages. Requires `query` (non-empty string), with optional `limit` (`1`–`50`, default `20`) and `locale` (locale code or `'all'`). Returns `query`, `count`, and matching `results`.

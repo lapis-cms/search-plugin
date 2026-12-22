@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added MCP support for Lapis 1.3+: read-only `search_pages` tool (`query`, optional `limit` 1–50, optional `locale`).
+
 ## 1.1.0 – 2026-12-22
 
 - Multilingual support for Lapis 1.2: `Search::search()` and `<x-search />` filter results to the active language by default (`locale` parameter or `<x-search locale="all" />` to search across languages) and match localized sitemap URLs (such as `/en/about`).
