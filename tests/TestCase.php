@@ -14,8 +14,8 @@ abstract class TestCase extends LapisTestCase
     protected ?string $siteRoot = __DIR__ . '/site';
 
     /** @return list<array{url: string, title: string, snippet: string}> */
-    protected function search(string $query): array
+    protected function search(string $query, ?string $locale = null): array
     {
-        return $this->container->get(Search::class)->search($query);
+        return $this->container->get(Search::class)->search($query, locale: $locale);
     }
 }

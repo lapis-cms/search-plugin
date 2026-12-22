@@ -11,7 +11,13 @@ use function Lapis\cms;
 
 $__q = cms()->query('q', '');
 $__q = is_string($__q) ? trim($__q) : '';
-$__results = '' === $__q ? [] : \Tempest\Container\get(\Lapis\Search\Search::class)->search($__q);
+$__locale = null;
+foreach ($attributes ?? [] as $__key => $__value) {
+    if ('locale' === (string) $__key && is_string($__value) && '' !== $__value) {
+        $__locale = $__value;
+    }
+}
+$__results = '' === $__q ? [] : \Tempest\Container\get(\Lapis\Search\Search::class)->search($__q, locale: $__locale);
 ?>
 <form role="search" method="get" class="search">
     <input type="search" name="q" :value="$__q" :aria-label="\Tempest\Intl\translate('search.label')" :placeholder="\Tempest\Intl\translate('search.placeholder')">

@@ -15,7 +15,7 @@ composer require lapis/search
 </x-layout>
 ```
 
-`<x-search />` is a form (`?q=`) and the results of the page it is on, so it goes into a layout's header too, with the results on that page.
+`<x-search />` is a form (`?q=`) and the results of the page it is on, so it goes into a layout's header too, with the results on that page. On multilingual sites it searches the active language by default; pass `<x-search locale="all" />` (or a locale code) to override.
 
 ## What is searched
 
