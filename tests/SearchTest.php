@@ -96,3 +96,15 @@ it('filters search results by the active locale on multilingual sites', function
         ->and(array_column($this->search('bread', locale: 'all'), 'url'))
         ->toBe(['/en/bread']);
 });
+
+it('ignores sections layout order blocks while indexing their child blocks', function () {
+    $this->page('workshop', 'Workshop')->withBlocks([
+        'body' => ['type' => 'sections', 'value' => [['id' => 'sec_xyz987', 'type' => 'hero']]],
+        'body.sec_xyz987.heading' => 'Weekend sourdough class',
+    ]);
+
+    expect($this->search('sec_xyz987'))
+        ->toBeEmpty()
+        ->and(array_column($this->search('sourdough'), 'url'))
+        ->toBe(['/workshop']);
+});

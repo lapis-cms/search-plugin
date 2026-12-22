@@ -95,8 +95,8 @@ final readonly class Search
         $texts = [];
 
         foreach ($rows as $row) {
-            if ('repeat' === $row['type']) {
-                continue; // the order of a repeat's items: ids, no text
+            if ('repeat' === $row['type'] || 'sections' === $row['type']) {
+                continue; // the order of a repeat's or sections' items: ids/types, no text
             }
 
             $id = (int) substr($row['scope'], offset: 5);
